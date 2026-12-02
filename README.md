@@ -270,10 +270,15 @@ if session.CheckoutVersion == "v2" {
 }
 ```
 
-Closing moves the session to `expired`, cancels its pending order, releases its
-discount reservation, and sends you a `checkout.expired` webhook. A customer who
-already had the payment form open may still be charged; that payment is refunded
-automatically. The platform refuses with `*pancake.Error`, `Errors[0].Message`
+A successful call only confirms that the session is now `expired`; it does not
+guarantee that the pending order has been voided or the discount reservation
+released. The session may not have created an order yet; when it has, a one-time
+order moves to `canceled` and a subscription order to `closed` — rely on the
+order's own status. The `checkout.expired` webhook is delivered asynchronously:
+it may arrive after the call returns and is retried on failure. Closing a session
+that has already expired returns the same result and sends no second event. A
+customer who already had the payment form open may still be charged; that
+payment is refunded automatically. The platform refuses with `*pancake.Error`, `Errors[0].Message`
 holding the reason: `SESSION_NOT_FOUND` (404 — not yours, other environment, or a
 legacy session), `SESSION_COMPLETED` / `SESSION_FALLEN_BACK` (409 — paid, or moved
 to the legacy checkout), `SYNC_IN_PROGRESS` / `VERSION_CONFLICT` (409 — retry),

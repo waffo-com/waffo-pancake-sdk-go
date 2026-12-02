@@ -124,11 +124,15 @@ func (r *CheckoutResource) CreatePlanChangeSession(ctx context.Context, p Create
 // not paid. Only one-page checkout sessions (checkoutVersion "v2") can be closed;
 // pass the SessionID returned when the session was created as CheckoutSessionID.
 //
-// Closing moves the session to expired, cancels its pending order, releases its
-// discount reservation, and sends you a checkout.expired webhook. A customer who
-// already had the payment form open may still be charged; that payment is
-// refunded automatically. A session that has already expired returns the same
-// result.
+// A successful result only confirms that the session is now expired; it does
+// not guarantee that the pending order has been voided or the discount
+// reservation released. The session may not have created an order yet; when it
+// has, a one-time order moves to canceled and a subscription order to closed —
+// rely on the order's own status. The checkout.expired webhook is delivered
+// asynchronously: it may arrive after this call returns and is retried on
+// failure. A session that has already expired returns the same result and does
+// not send checkout.expired again. A customer who already had the payment form
+// open may still be charged; that payment is refunded automatically.
 //
 // The platform refuses with *Error; Errors[0].Message is the code to branch on
 // and Errors[0].AIHint explains it:

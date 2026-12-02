@@ -1116,7 +1116,7 @@ _, err = client.Checkout.CreateSession(ctx, pancake.CreateCheckoutSessionParams{
 
 Close a one-page checkout session (`checkoutVersion` `v2`) the customer has not paid. Calls `POST /v1/actions/checkout/session/expire` with your API Key.
 
-Closing moves the session to `expired`, cancels its pending order, releases its discount reservation, and sends you a `checkout.expired` webhook. A customer who already had the payment form open may still be charged; that payment is refunded automatically. A session that has already expired returns the same result.
+A successful call only confirms that the session is now `expired`; it does not guarantee that the pending order has been voided or the discount reservation released. The session may not have created an order yet; when it has, a one-time order moves to `canceled` and a subscription order to `closed` — rely on the order's own status. The `checkout.expired` webhook is delivered asynchronously: it may arrive after the call returns and is retried on failure. A customer who already had the payment form open may still be charged; that payment is refunded automatically. A session that has already expired returns the same result and does not send `checkout.expired` again.
 
 ```go
 res, err := client.Checkout.ExpireSession(ctx, pancake.ExpireCheckoutSessionParams{
