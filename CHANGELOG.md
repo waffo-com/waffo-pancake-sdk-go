@@ -6,9 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.20.0] — 2026-11-16
+## [0.20.0] — 2026-12-02
 
-Webhook payment data now exposes the payment timestamp. Matches the webhook types of `@waffo/pancake-ts@0.29.0`; its GraphQL `extensions.code` is not ported yet.
+Webhook payment data now exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed. Matches the webhook and checkout types of `@waffo/pancake-ts@0.29.0`; its GraphQL `extensions.code` is not ported yet.
 
 ### Added
 
