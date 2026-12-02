@@ -1371,7 +1371,7 @@ All exported types:
 | `TypedWebhookEvent[T]`                  | Typed event envelope                                       |
 | `WebhookEventData`                      | Common event data fields                                   |
 | `WebhookAmountBreakdown`                | Amount breakdown of the object an event refers to          |
-| `CheckoutSessionWebhookEventData`              | Event data of `checkout.completed` / `checkout.expired`    |
+| `WebhookCheckoutSessionData`            | Event data of `checkout.completed` / `checkout.expired`    |
 | `WebhookPublicKeys`                     | Per-environment webhook public keys                        |
 | `VerifyWebhookOptions`                  | Verification options (environment, tolerance, key)         |
 | **Nullable helpers**                    |                                                            |

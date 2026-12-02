@@ -331,7 +331,7 @@ func TestVerifyWebhookTyped_CheckoutCompleted(t *testing.T) {
 		},
 	}, time.Now().UnixMilli())
 
-	evt, err := VerifyWebhookTyped[CheckoutSessionWebhookEventData](payload, sig, &VerifyWebhookOptions{PublicKey: pubPEM})
+	evt, err := VerifyWebhookTyped[WebhookCheckoutSessionData](payload, sig, &VerifyWebhookOptions{PublicKey: pubPEM})
 	if err != nil {
 		t.Fatalf("typed: %v", err)
 	}
@@ -347,9 +347,9 @@ func TestVerifyWebhookTyped_CheckoutCompleted(t *testing.T) {
 	}
 }
 
-func TestCheckoutSessionWebhookEventData_ExpiredWithoutOrder(t *testing.T) {
+func TestWebhookCheckoutSessionData_ExpiredWithoutOrder(t *testing.T) {
 	raw := `{"sessionId":"cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d","status":"expired","orderId":null}`
-	var d CheckoutSessionWebhookEventData
+	var d WebhookCheckoutSessionData
 	if err := json.Unmarshal([]byte(raw), &d); err != nil {
 		t.Fatalf("unmarshal: %v", err)
 	}

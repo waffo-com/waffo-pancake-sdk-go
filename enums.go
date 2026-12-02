@@ -226,7 +226,7 @@ const (
 	WebhookEventTypeRefundFailed                    WebhookEventType = "refund.failed"
 	// WebhookEventTypeCheckoutCompleted and WebhookEventTypeCheckoutExpired are sent by the
 	// one-page checkout only, in addition to the order and subscription events above. Their
-	// data decodes into CheckoutSessionWebhookEventData, not WebhookEventData.
+	// data decodes into WebhookCheckoutSessionData, not WebhookEventData.
 	WebhookEventTypeCheckoutCompleted WebhookEventType = "checkout.completed"
 	WebhookEventTypeCheckoutExpired   WebhookEventType = "checkout.expired"
 )

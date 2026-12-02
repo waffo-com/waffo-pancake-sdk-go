@@ -1208,7 +1208,7 @@ type WebhookAmountBreakdown struct {
 // refund webhook events. Many fields are conditional on the event type — for
 // example refund.* events populate the refund.* fields while leaving the
 // subscription.* fields nil. The checkout.* events carry a different shape; decode
-// them into CheckoutSessionWebhookEventData.
+// them into WebhookCheckoutSessionData.
 type WebhookEventData struct {
 	OrderID                       string  `json:"orderId"`
 	OrderStatus                   *string `json:"orderStatus,omitempty"`
@@ -1317,10 +1317,10 @@ type WebhookEventData struct {
 	RefundCreatedAt *string `json:"refundCreatedAt,omitempty"`
 }
 
-// CheckoutSessionWebhookEventData is the payload of the checkout.completed and
+// WebhookCheckoutSessionData is the payload of the checkout.completed and
 // checkout.expired webhook events. It identifies a checkout session of the one-page
 // checkout and its order, nothing more: unmarshal WebhookEvent.Data into it, or verify
-// with VerifyWebhookTyped[CheckoutSessionWebhookEventData]. These events are sent in
+// with VerifyWebhookTyped[WebhookCheckoutSessionData]. These events are sent in
 // addition to the order and subscription events — a completed one-time session also
 // sends order.completed, a subscription also subscription.activated — and those carry
 // the full order details; look the order up by OrderID.
@@ -1329,7 +1329,7 @@ type WebhookEventData struct {
 // was paid or the subscription was activated); checkout.expired when the session
 // expired without completing, possibly before any order was created. A session the
 // buyer moved back to the legacy checkout sends neither.
-type CheckoutSessionWebhookEventData struct {
+type WebhookCheckoutSessionData struct {
 	// SessionID is the checkout session ID ("cs_" followed by a UUID, not a Short ID) —
 	// the CheckoutSessionResult.SessionID returned when the session was created. The
 	// envelope's ID and EventID carry the same value.
@@ -1343,7 +1343,7 @@ type CheckoutSessionWebhookEventData struct {
 
 // WebhookEvent is the verified envelope returned by VerifyWebhook. Data is
 // kept as raw bytes so callers may unmarshal it into WebhookEventData,
-// CheckoutSessionWebhookEventData (checkout.* events) or a custom struct via
+// WebhookCheckoutSessionData (checkout.* events) or a custom struct via
 // VerifyWebhookTyped.
 type WebhookEvent struct {
 	ID        string          `json:"id"`

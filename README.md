@@ -308,7 +308,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
         fmt.Println("Order completed for", data.BuyerEmail)
     case pancake.WebhookEventTypeCheckoutCompleted, pancake.WebhookEventTypeCheckoutExpired:
         // checkout.* events carry a checkout session, not an order.
-        var data pancake.CheckoutSessionWebhookEventData
+        var data pancake.WebhookCheckoutSessionData
         _ = json.Unmarshal(event.Data, &data)
         fmt.Println("Checkout session", data.SessionID, data.Status)
     }

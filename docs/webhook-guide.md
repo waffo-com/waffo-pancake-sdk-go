@@ -84,7 +84,7 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
         }
     case string(pancake.WebhookEventTypeCheckoutCompleted), string(pancake.WebhookEventTypeCheckoutExpired):
         // checkout.* events carry a checkout session, not an order.
-        var data pancake.CheckoutSessionWebhookEventData
+        var data pancake.WebhookCheckoutSessionData
         _ = json.Unmarshal(event.Data, &data)
         log.Printf("Checkout session %s %s", data.SessionID, data.Status)
     }
@@ -475,7 +475,7 @@ The verified envelope returned by `VerifyWebhook`. `Data` is held as `json.RawMe
 | `StoreID`   | `string`              | Store ID the event belongs to                                       |
 | `StoreName` | `string`              | Store name                                                          |
 | `Mode`      | `pancake.Environment` | Environment (`"test"` or `"prod"`)                                  |
-| `Data`      | `json.RawMessage`     | Raw event payload (unmarshal into `WebhookEventData`, `CheckoutSessionWebhookEventData` for `checkout.*` events, or your own struct) |
+| `Data`      | `json.RawMessage`     | Raw event payload (unmarshal into `WebhookEventData`, `WebhookCheckoutSessionData` for `checkout.*` events, or your own struct) |
 
 ### `pancake.TypedWebhookEvent[T]`
 
@@ -483,7 +483,7 @@ The typed envelope produced by `VerifyWebhookTyped[T]`. Same fields as `WebhookE
 
 ### `pancake.WebhookEventData`
 
-The payload of the order, subscription and refund events. All of them include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type. The `checkout.*` events carry a different payload — see [`pancake.CheckoutSessionWebhookEventData`](#pancakecheckoutsessioneventdata).
+The payload of the order, subscription and refund events. All of them include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type. The `checkout.*` events carry a different payload — see [`pancake.WebhookCheckoutSessionData`](#pancakewebhookcheckoutsessiondata).
 
 **Order fields** (always present):
 
@@ -614,7 +614,7 @@ handler that only uses those needs no change.
 | `RefundReason`    | `*string` | Refund reason                             |
 | `RefundCreatedAt` | `*string` | Refund creation timestamp (ISO 8601)      |
 
-### `pancake.CheckoutSessionWebhookEventData`
+### `pancake.WebhookCheckoutSessionData`
 
 The payload of `checkout.completed` and `checkout.expired`. Only the one-page checkout sends these events, and it sends them **in addition to** the order and subscription events: a completed one-time session also sends `order.completed`, a subscription also `subscription.activated`.
 
@@ -633,7 +633,7 @@ The envelope's `ID` and `EventID` are both the session ID.
 The payload carries no product, amount, customer or metadata. On completion, the order's own `order.completed` (one-time) or `subscription.activated` (subscription) event carries the full order details; look the order up by `OrderID`.
 
 ```go
-event, err := pancake.VerifyWebhookTyped[pancake.CheckoutSessionWebhookEventData](string(body), sig, nil)
+event, err := pancake.VerifyWebhookTyped[pancake.WebhookCheckoutSessionData](string(body), sig, nil)
 if err != nil {
     http.Error(w, "Invalid signature", http.StatusUnauthorized)
     return
@@ -672,8 +672,8 @@ case string(pancake.WebhookEventTypeRefundSucceeded):
 | `WebhookEventTypeSubscriptionPastDue`               | `subscription.past_due`          | Renewal payment failed (past due)                               |
 | `WebhookEventTypeRefundSucceeded`                   | `refund.succeeded`               | Refund completed successfully                                   |
 | `WebhookEventTypeRefundFailed`                      | `refund.failed`                  | Refund failed                                                   |
-| `WebhookEventTypeCheckoutCompleted`                 | `checkout.completed`             | One-page checkout session completed (order paid or subscription activated); data is `CheckoutSessionWebhookEventData` |
-| `WebhookEventTypeCheckoutExpired`                   | `checkout.expired`               | One-page checkout session expired without completing; data is `CheckoutSessionWebhookEventData` |
+| `WebhookEventTypeCheckoutCompleted`                 | `checkout.completed`             | One-page checkout session completed (order paid or subscription activated); data is `WebhookCheckoutSessionData` |
+| `WebhookEventTypeCheckoutExpired`                   | `checkout.expired`               | One-page checkout session expired without completing; data is `WebhookCheckoutSessionData` |
 
 ## Key Rotation & Migration
 

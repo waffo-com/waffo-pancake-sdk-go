@@ -51,7 +51,7 @@ func handleEvent(event *pancake.WebhookEvent) {
 		log.Printf("refund succeeded for store %s", event.StoreID)
 	case pancake.WebhookEventTypeCheckoutCompleted, pancake.WebhookEventTypeCheckoutExpired:
 		// Checkout session events carry their own payload shape.
-		var data pancake.CheckoutSessionWebhookEventData
+		var data pancake.WebhookCheckoutSessionData
 		if err := json.Unmarshal(event.Data, &data); err != nil {
 			log.Printf("decode event data: %v", err)
 			return
