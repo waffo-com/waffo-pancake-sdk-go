@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.20.0] — 2026-12-02
+
+Webhook payment data now exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed. Matches the webhook and checkout types of `@waffo/pancake-ts@0.29.0`; its GraphQL `extensions.code` is not ported yet.
+
 ### Added
 
 - **`WebhookEventTypeCheckoutCompleted` / `WebhookEventTypeCheckoutExpired`** (`checkout.completed` / `checkout.expired`) — webhook events of the one-page checkout, sent once when a checkout session completes (the one-time order was paid or the subscription was activated) or expires without completing. They are sent in addition to the existing order and subscription events; a session moved back to the legacy checkout sends neither.
