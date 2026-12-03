@@ -122,6 +122,7 @@ res, err := client.Stores.Update(ctx, pancake.UpdateStoreParams{
         NotifySubscriptionCanceled: pancake.Ptr(true),
         NotifyChargeback:           pancake.Ptr(true),
         NotifyRefundSucceeded:      pancake.Ptr(true),
+        NotifyRefundFailed:         pancake.Ptr(true),
         // Stop reminding this store's buyers before a renewal is charged.
         EmailUpcomingCharge:        pancake.Ptr(false),
     }),

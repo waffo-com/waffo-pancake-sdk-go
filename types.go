@@ -185,6 +185,10 @@ type NotificationSettings struct {
 	// NotifyRefundSucceeded is the merchant notification sent when a refund on
 	// a payment completes.
 	NotifyRefundSucceeded *bool `json:"notifyRefundSucceeded,omitempty"`
+	// NotifyRefundFailed is the merchant notification sent when a refund on a
+	// payment fails and the buyer has not been refunded yet. On by default;
+	// separate from NotifyRefundSucceeded.
+	NotifyRefundFailed    *bool `json:"notifyRefundFailed,omitempty"`
 	NotifyPayoutCompleted *bool `json:"notifyPayoutCompleted,omitempty"`
 	NotifyPayoutFailed    *bool `json:"notifyPayoutFailed,omitempty"`
 }
