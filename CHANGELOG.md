@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.21.0] — 2026-12-04
+
+Stores gain a separate merchant notification switch for failed refunds. Matches `NotificationSettings` of `@waffo/pancake-ts@0.30.0`.
+
+### Added
+
+- **`NotificationSettings.NotifyRefundFailed`** (`*bool`, `notifyRefundFailed`) — merchant notification sent when a refund on a payment fails and the buyer has not been refunded yet. On by default; separate from `NotifyRefundSucceeded`. Merchant-writable through `Stores.Update`.
+
 ## [0.20.0] — 2026-12-02
 
 Webhook payment data now exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed. Matches the webhook and checkout types of `@waffo/pancake-ts@0.29.0`; its GraphQL `extensions.code` is not ported yet.
