@@ -82,6 +82,11 @@ func webhookHandler(w http.ResponseWriter, r *http.Request) {
         if data.RefundedAmount != nil {
             log.Printf("Refund %s %s", *data.RefundedAmount, data.Currency)
         }
+    case string(pancake.WebhookEventTypeCheckoutCompleted), string(pancake.WebhookEventTypeCheckoutExpired):
+        // checkout.* events carry a checkout session, not an order.
+        var data pancake.WebhookCheckoutSessionData
+        _ = json.Unmarshal(event.Data, &data)
+        log.Printf("Checkout session %s %s", data.SessionID, data.Status)
     }
 }
 
@@ -470,7 +475,7 @@ The verified envelope returned by `VerifyWebhook`. `Data` is held as `json.RawMe
 | `StoreID`   | `string`              | Store ID the event belongs to                                       |
 | `StoreName` | `string`              | Store name                                                          |
 | `Mode`      | `pancake.Environment` | Environment (`"test"` or `"prod"`)                                  |
-| `Data`      | `json.RawMessage`     | Raw event payload (unmarshal into `WebhookEventData` or your own struct) |
+| `Data`      | `json.RawMessage`     | Raw event payload (unmarshal into `WebhookEventData`, `WebhookCheckoutSessionData` for `checkout.*` events, the store or dispute data type for `store.*` / `dispute.*` events — see [Event Types](#event-types) — or your own struct) |
 
 ### `pancake.TypedWebhookEvent[T]`
 
@@ -478,7 +483,7 @@ The typed envelope produced by `VerifyWebhookTyped[T]`. Same fields as `WebhookE
 
 ### `pancake.WebhookEventData`
 
-All events include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type.
+The payload of the order, subscription and refund events. All of them include the **Order**, **Amount**, and **Product** sections. Additional sections are conditionally present based on event type. The `checkout.*` events carry a different payload — see [`pancake.WebhookCheckoutSessionData`](#pancakewebhookcheckoutsessiondata). The `chargeback.*` events also use `WebhookEventData`, with the common order and payment fields plus `Chargeback` (see **Chargeback fields** below); the store and dispute events have their own payloads — see [Store Events](#store-events) and [Dispute Events](#dispute-events).
 
 **Order fields** (always present):
 
@@ -647,15 +652,34 @@ handler that only uses those needs no change.
 | `UnboundAt` | `*string` | When the domain was unbound (ISO 8601)               |
 | `Method`    | `*string` | `"merchant"` (the store owner) or `"admin"` (Waffo)  |
 
-### Checkout Session Events
+### `pancake.WebhookCheckoutSessionData`
 
-`checkout.completed` and `checkout.expired` — `pancake.WebhookCheckoutSessionData`. The envelope's `ID` and `EventID` are the session ID (`cs_...`). Amounts, customer, product and metadata are not repeated: they arrive on the order's own `order.completed` / `subscription.activated` event, matched by `OrderID`.
+The payload of `checkout.completed` and `checkout.expired`. Only the one-page checkout sends these events, and it sends them **in addition to** the order and subscription events: a completed one-time session also sends `order.completed`, a subscription also `subscription.activated`.
 
-| Field       | Type      | Description                                                                                  |
-| ----------- | --------- | -------------------------------------------------------------------------------------------- |
-| `SessionID` | `string`  | Checkout session ID, the same value returned when the session was created                    |
-| `Status`    | `string`  | `"completed"` or `"expired"`                                                                 |
-| `OrderID`   | `*string` | Order created by the session (`ORD_xxx`); nil when no order was created before it expired    |
+- `checkout.completed` — sent once per session when it completes: the one-time order was paid, or the subscription was activated.
+- `checkout.expired` — the session expired without completing. It may never have had an order.
+- A session the customer moved back to the legacy checkout sends neither event.
+
+The envelope's `ID` and `EventID` are both the session ID.
+
+| Field       | Type      | Required | Description                                                                                                            |
+| ----------- | --------- | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `SessionID` | `string`  | Yes      | Checkout session ID (`cs_` followed by a UUID, not a Short ID) — the `SessionID` returned when the session was created |
+| `Status`    | `string`  | Yes      | `"completed"` or `"expired"`, matching the event type                                                                  |
+| `OrderID`   | `*string` | Yes      | Associated order ID (`ORD_xxx`); nil (`null`) when the session expired before an order was created                     |
+
+The payload carries no product, amount, customer or metadata. On completion, the order's own `order.completed` (one-time) or `subscription.activated` (subscription) event carries the full order details; look the order up by `OrderID`.
+
+```go
+event, err := pancake.VerifyWebhookTyped[pancake.WebhookCheckoutSessionData](string(body), sig, nil)
+if err != nil {
+    http.Error(w, "Invalid signature", http.StatusUnauthorized)
+    return
+}
+if event.Data.OrderID == nil {
+    log.Printf("session %s %s before an order was created", event.Data.SessionID, event.Data.Status)
+}
+```
 
 ### Dispute Events
 
@@ -714,8 +738,8 @@ case string(pancake.WebhookEventTypeRefundSucceeded):
 | `WebhookEventTypeChargebackFiled`                   | `chargeback.filed`               | New chargeback case filed against a payment (including a second-cycle case) |
 | `WebhookEventTypeChargebackUpdated`                 | `chargeback.updated`             | Chargeback status changed                                       |
 | `WebhookEventTypeStoreDomainChanged`                | `store.domain_changed`           | Store's verified domain replaced after review                   |
-| `WebhookEventTypeCheckoutCompleted`                 | `checkout.completed`             | Checkout session completed (one-time order paid or subscription activated) |
-| `WebhookEventTypeCheckoutExpired`                   | `checkout.expired`               | Checkout session expired without a successful payment           |
+| `WebhookEventTypeCheckoutCompleted`                 | `checkout.completed`             | One-page checkout session completed (order paid or subscription activated); data is `WebhookCheckoutSessionData` |
+| `WebhookEventTypeCheckoutExpired`                   | `checkout.expired`               | One-page checkout session expired without completing; data is `WebhookCheckoutSessionData` |
 | `WebhookEventTypeStoreDomainUnbound`                | `store.domain_unbound`           | Store's domain unbound                                          |
 | `WebhookEventTypeDisputeCreated`                    | `dispute.created`                | Customer complaint became visible to the merchant               |
 | `WebhookEventTypeDisputeUpdated`                    | `dispute.updated`                | Complaint status changed                                        |

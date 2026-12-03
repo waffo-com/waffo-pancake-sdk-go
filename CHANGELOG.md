@@ -6,22 +6,40 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## [0.20.0] — 2026-11-25
+## [0.21.0] — 2026-12-03
 
-`WebhookEventType` now lists every event the platform delivers: chargeback, store domain, checkout session and customer complaint (dispute) events, each with a typed data shape for `VerifyWebhookTyped`. Webhook payment data exposes the payment timestamp. Signature verification is unchanged. Matches `@waffo/pancake-ts@0.29.0`.
+`WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events join the existing ones, each with a typed data shape for `VerifyWebhookTyped`. Signature verification is unchanged. Matches `@waffo/pancake-ts@0.30.0`.
 
 ### Added
 
-- **`WebhookEventType` constants** — `WebhookEventTypeChargebackFiled` (`chargeback.filed`), `WebhookEventTypeChargebackUpdated` (`chargeback.updated`), `WebhookEventTypeStoreDomainChanged` (`store.domain_changed`), `WebhookEventTypeCheckoutCompleted` (`checkout.completed`), `WebhookEventTypeCheckoutExpired` (`checkout.expired`), `WebhookEventTypeStoreDomainUnbound` (`store.domain_unbound`), `WebhookEventTypeDisputeCreated` (`dispute.created`), `WebhookEventTypeDisputeUpdated` (`dispute.updated`), `WebhookEventTypeDisputeMessageReceived` (`dispute.message_received`). The constants now match the 23 event types a webhook can subscribe to, usable in `AddWebhookParams.Events` / `UpdateWebhookParams.Events`.
-- **`WebhookDisputeEventData`** (`Dispute WebhookDispute`) — data of the three `dispute.*` events. `WebhookDispute` carries `DisputeID` (`DSP_xxx`), `Source` (`"portal"` / `"wechat"`), `Status`, `PreviousStatus` (only on `dispute.updated`), `Escalated`, `Category`, `Reason`, `Description`, `RespondBy`, `PaymentID`, `OrderID`, `BuyerEmail`, `Amount` (display string), `Currency`, `PSPDisputeID`, and on `dispute.message_received` a `Message` (`*WebhookDisputeMessage`: `MessageID` (`DMSG_xxx`), `AuthorType` (`"buyer"` / `"channel"`), `Body`, `AttachmentCount`, `CreatedAt`).
-- **`WebhookEventData.Chargeback`** (`*WebhookChargeback`) — the chargeback case on `chargeback.*` events: `ChargebackID`, `PSPChargebackID`, `LifeCycle`, `Status`, `PreviousStatus` (only on `chargeback.updated`), `DisputedAmount`, `Currency`, `ChargebackFee`, `FeeCurrency`, `Deadline`.
+- **`WebhookEventType` constants** — `WebhookEventTypeChargebackFiled` (`chargeback.filed`), `WebhookEventTypeChargebackUpdated` (`chargeback.updated`), `WebhookEventTypeStoreDomainChanged` (`store.domain_changed`), `WebhookEventTypeStoreDomainUnbound` (`store.domain_unbound`), `WebhookEventTypeDisputeCreated` (`dispute.created`), `WebhookEventTypeDisputeUpdated` (`dispute.updated`), `WebhookEventTypeDisputeMessageReceived` (`dispute.message_received`). With the checkout events added in 0.20.0, the constants now match the 23 event types a webhook can subscribe to, usable in `AddWebhookParams.Events` / `UpdateWebhookParams.Events`.
+- **`WebhookEventData.Chargeback`** (`*WebhookChargeback`) — the chargeback case on `chargeback.*` events: `ChargebackID`, `PSPChargebackID`, `LifeCycle`, `Status`, `PreviousStatus` (only on `chargeback.updated`), `DisputedAmount`, `Currency`, `ChargebackFee`, `FeeCurrency`, `Deadline`. The rest of the data carries the common order and payment fields of the disputed payment; the payment-event-only amount fields `ChargedAmount` and `ListPrice` are not included.
 - **`WebhookStoreDomainChangedData`** / **`WebhookStoreDomainUnboundData`** — data of `store.domain_changed` (`StoreID`, `StoreName`, `OldDomain`, `NewDomain`, `EffectiveAt`) and `store.domain_unbound` (`StoreID`, `Domain`, `UnboundAt`, `Method`).
-- **`WebhookCheckoutSessionData`** — data of `checkout.completed` / `checkout.expired`: `SessionID`, `Status` (`"completed"` / `"expired"`), `OrderID` (nil when no order was created).
+- **`WebhookDisputeEventData`** (`Dispute WebhookDispute`) — data of the three `dispute.*` events. `WebhookDispute` carries `DisputeID` (`DSP_xxx`), `Source` (`"portal"` / `"wechat"`), `Status`, `PreviousStatus` (only on `dispute.updated`), `Escalated`, `Category`, `Reason`, `Description`, `RespondBy`, `PaymentID`, `OrderID`, `BuyerEmail` (nil for WeChat Pay complaints), `Amount` (display string), `Currency`, `PSPDisputeID`, and on `dispute.message_received` a `Message` (`*WebhookDisputeMessage`: `MessageID` (`DMSG_xxx`), `AuthorType` (`"buyer"` / `"channel"`), `Body`, `AttachmentCount`, `CreatedAt`).
+
+### Changed
+
+- **Source compatibility:** adding `Chargeback` changes the field count of `WebhookEventData`. Callers using unkeyed struct literals must switch to keyed fields before upgrading.
+
+### Documentation
+
+- **Webhook deduplication** — deduplicate on `EventType` + `EventID`. `WebhookEvent.ID` is the ID of the entity the event is about and repeats across events (every `dispute.*` event of one complaint carries the complaint ID), so it is not a deduplication key on its own.
+
+## [0.20.0] — 2026-12-02
+
+Webhook payment data now exposes the payment timestamp, webhooks gain the checkout session events of the one-page checkout, and an unpaid one-page checkout session can be closed. Matches the webhook and checkout types of `@waffo/pancake-ts@0.29.0`; its GraphQL `extensions.code` is not ported yet.
+
+### Added
+
+- **`WebhookEventTypeCheckoutCompleted` / `WebhookEventTypeCheckoutExpired`** (`checkout.completed` / `checkout.expired`) — webhook events of the one-page checkout, sent once when a checkout session completes (the one-time order was paid or the subscription was activated) or expires without completing. They are sent in addition to the existing order and subscription events; a session moved back to the legacy checkout sends neither.
+- **`WebhookCheckoutSessionData`** — the payload of the two events: `SessionID` (`cs_` + UUID, also the envelope `ID` / `EventID`), `Status`, and `OrderID` (`*string`, nil when the session expired before an order was created). Product, amount, customer and metadata are not included; on completion `order.completed` / `subscription.activated` carry the full order details. Decode it with `VerifyWebhookTyped[WebhookCheckoutSessionData]` or `json.Unmarshal(event.Data, ...)`.
+- **`Checkout.ExpireSession(ctx, ExpireCheckoutSessionParams{CheckoutSessionID})`** — closes a one-page checkout session the customer has not paid (`POST /v1/actions/checkout/session/expire`): a successful result confirms that the session is now `expired` but does not guarantee that its pending order was voided or its discount reservation released — the session may have no order yet; an existing one-time order moves to `canceled` and a subscription order to `closed`, so rely on the order's own status. `checkout.expired` is delivered asynchronously, may arrive after the call returns, and is retried on failure. Returns `*ExpireCheckoutSessionResult` (`CheckoutSessionID`, `Status` = `"expired"`), also for a session that had already expired, without sending the event again. A customer who already had the payment form open may still be charged; that payment is refunded automatically. Refusals return `*Error` with the reason in `Errors[0].Message`: `SESSION_NOT_FOUND` (404), `SESSION_COMPLETED` / `SESSION_FALLEN_BACK` / `SYNC_IN_PROGRESS` / `VERSION_CONFLICT` / `PAYMENT_IN_FLIGHT` (409), `PSP_INQUIRY_FAILED` (502).
+- **`CheckoutVersion` on `CheckoutSessionResult` and `AuthenticatedCheckoutResult`** — `"v1"` / `"v2"` returned by `Checkout.CreateSession`, `Anonymous.Create`, `Authenticated.Create` and the plan-change methods: `"v2"` is the one-page checkout (the only kind `ExpireSession` can close), `"v1"` the legacy checkout; plan-change sessions are always `"v1"`. Platform versions before the one-page checkout do not send it — treat an empty value as `"v1"`.
 - **`WebhookEventData.PaymentTimestamp`** (`*string`) — optional time Waffo recorded the associated payment (ISO 8601 UTC with milliseconds), present whenever `PaymentDate` is; `PaymentDate` is its UTC date part. On `refund.*` events it refers to the refunded payment.
 
 ### Changed
 
-- **Source compatibility:** adding `PaymentTimestamp` and `Chargeback` changes the field count of `WebhookEventData`. Callers using unkeyed struct literals must switch to keyed fields before upgrading.
+- **Source compatibility:** adding `PaymentTimestamp` changes the field count of `WebhookEventData`. Callers using unkeyed struct literals must switch to keyed fields before upgrading.
 
 ## [0.19.0] — 2026-11-04
 

@@ -233,12 +233,15 @@ const (
 	WebhookEventTypeChargebackFiled                 WebhookEventType = "chargeback.filed"
 	WebhookEventTypeChargebackUpdated               WebhookEventType = "chargeback.updated"
 	WebhookEventTypeStoreDomainChanged              WebhookEventType = "store.domain_changed"
-	WebhookEventTypeCheckoutCompleted               WebhookEventType = "checkout.completed"
-	WebhookEventTypeCheckoutExpired                 WebhookEventType = "checkout.expired"
-	WebhookEventTypeStoreDomainUnbound              WebhookEventType = "store.domain_unbound"
-	WebhookEventTypeDisputeCreated                  WebhookEventType = "dispute.created"
-	WebhookEventTypeDisputeUpdated                  WebhookEventType = "dispute.updated"
-	WebhookEventTypeDisputeMessageReceived          WebhookEventType = "dispute.message_received"
+	// WebhookEventTypeCheckoutCompleted and WebhookEventTypeCheckoutExpired are sent by the
+	// one-page checkout only, in addition to the order and subscription events above. Their
+	// data decodes into WebhookCheckoutSessionData, not WebhookEventData.
+	WebhookEventTypeCheckoutCompleted      WebhookEventType = "checkout.completed"
+	WebhookEventTypeCheckoutExpired        WebhookEventType = "checkout.expired"
+	WebhookEventTypeStoreDomainUnbound     WebhookEventType = "store.domain_unbound"
+	WebhookEventTypeDisputeCreated         WebhookEventType = "dispute.created"
+	WebhookEventTypeDisputeUpdated         WebhookEventType = "dispute.updated"
+	WebhookEventTypeDisputeMessageReceived WebhookEventType = "dispute.message_received"
 )
 
 // WebhookChannel is the delivery channel of a configured webhook endpoint.
