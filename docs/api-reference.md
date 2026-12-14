@@ -140,6 +140,10 @@ res, err := client.Stores.Update(ctx, pancake.UpdateStoreParams{
             CheckoutColorText:       "#ffffff",
             CheckoutBorderRadius:    "8px",
         },
+        // Turn Apple Pay off on the test-mode checkout; live mode is unchanged.
+        DisabledPaymentMethods: &pancake.CheckoutDisabledPaymentMethods{
+            Test: []string{"applepay"},
+        },
     }),
 })
 ```
@@ -153,7 +157,7 @@ res, err := client.Stores.Update(ctx, pancake.UpdateStoreParams{
 | `Status`               | `*pancake.EntityStatus`                  | No       | Store status                                                             |
 | `Logo`                 | `*pancake.Nullable[string]`              | No       | Store logo shown on the checkout page: an http(s) URL (stored as-is) or a base64 image data URI (`data:image/<type>;base64,...`, at most 3 MB decoded), which is uploaded to the Waffo Pancake CDN and stored as a `https://media.waffo.ai/...` URL; `ExplicitNullPtr[string]()` clears |
 | `NotificationSettings` | `*pancake.Nullable[NotificationSettings]` | No       | Notification preferences. Merchant-writable: the `Notify*` toggles plus `EmailUpcomingCharge`; the other `Email*` toggles are platform-managed and dropped with a `warnings` entry |
-| `CheckoutSettings`     | `*pancake.Nullable[CheckoutSettings]`    | No       | Checkout page theme (light/dark). `CheckoutLogo` inside each theme is deprecated: it is ignored and always returned as nil; set `Logo` instead |
+| `CheckoutSettings`     | `*pancake.Nullable[CheckoutSettings]`    | No       | Checkout page theme (light/dark) and `DisabledPaymentMethods` (`*CheckoutDisabledPaymentMethods`: payment methods turned off on the checkout per environment; each environment's list is replaced as a whole, a nil `Test` / `Prod` leaves that environment unchanged, and a method named in `IncludePaymentMethods` is still offered). `CheckoutLogo` inside each theme is deprecated: it is ignored and always returned as nil; set `Logo` instead |
 
 > `SupportEmail` and `Website` are not writable through this endpoint. They are derived from ownership verification and are set only by the flows that prove it: email code binding and domain verification, or KYB approval. Both remain readable on `pancake.Store`.
 
@@ -1273,7 +1277,8 @@ All exported types:
 | `DeleteStoreParams`                     | Delete store request                                       |
 | `CreateStoreResult`                     | Create store response (also aliased as Update/DeleteStoreResult) |
 | `NotificationSettings`                  | 21 notification toggles (10 Notify* + 11 Email*)           |
-| `CheckoutSettings`                      | Checkout page theme (light/dark)                           |
+| `CheckoutSettings`                      | Checkout page theme (light/dark) and per-environment disabled payment methods |
+| `CheckoutDisabledPaymentMethods`        | Payment methods turned off on the checkout (`Test` / `Prod`) |
 | `CheckoutThemeSettings`                 | Single-theme checkout styling                              |
 | **Store Webhook** (managed via `client.Webhooks`)             |                                              |
 | `StoreWebhook`                          | Configured webhook endpoint                                |
