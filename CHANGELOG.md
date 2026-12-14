@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-12-14
+
+Stores can turn payment methods off on their checkout, separately for test and live mode. Matches `@waffo/pancake-ts@0.31.0`.
+
+### Added
+
+- **`CheckoutSettings.DisabledPaymentMethods`** (`*CheckoutDisabledPaymentMethods`: `Test` / `Prod []string`) — payment methods the merchant has turned off on its checkout, per environment; nil means none. Read from `Store.CheckoutSettings` and written through `Stores.Update`: each environment's list is replaced as a whole. A nil `Test` / `Prod` is left out of the request, so that environment is unchanged; a non-nil empty slice is sent as `[]` and turns every method back on. Unknown method names are rejected (400). It applies to checkout sessions created without `IncludePaymentMethods` — a method named there is still offered — and cannot turn on a method the platform has not enabled. When it leaves a session with no payment method, `Checkout.CreateSession` fails with 403. `UpdateStoreParams.CheckoutSettings` sends the whole `CheckoutSettings`, themes included, so start from the store's current settings and change only `DisabledPaymentMethods`.
+
 ## [0.21.0] — 2026-12-03
 
 `WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events join the existing ones, each with a typed data shape for `VerifyWebhookTyped`. Signature verification is unchanged. Matches `@waffo/pancake-ts@0.30.0`.

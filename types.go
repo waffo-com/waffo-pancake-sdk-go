@@ -209,6 +209,44 @@ type CheckoutSettings struct {
 	DefaultDarkMode bool                  `json:"defaultDarkMode"`
 	Light           CheckoutThemeSettings `json:"light"`
 	Dark            CheckoutThemeSettings `json:"dark"`
+	// DisabledPaymentMethods lists the payment methods the merchant has turned
+	// off on its checkout, per environment. Nil means none are turned off.
+	//
+	// It applies only to checkout sessions created without
+	// IncludePaymentMethods: a method named there is offered even when listed
+	// here. It cannot turn on a method the platform has not enabled for the
+	// store. On update, each environment's list is replaced as a whole, and an
+	// environment left nil is unchanged. Unknown method names are rejected (400).
+	//
+	// UpdateStoreParams.CheckoutSettings sends the whole CheckoutSettings,
+	// themes included: start from the store's current CheckoutSettings and
+	// change only this field, or the themes are overwritten with zero values.
+	DisabledPaymentMethods *CheckoutDisabledPaymentMethods `json:"disabledPaymentMethods,omitempty"`
+}
+
+// CheckoutDisabledPaymentMethods lists payment methods turned off on the
+// checkout, per environment.
+//
+// A nil slice leaves that environment out of the JSON (on update: unchanged);
+// a non-nil empty slice is sent as [] (on update: turns every method back on).
+type CheckoutDisabledPaymentMethods struct {
+	// Test lists methods turned off in test mode, e.g. []string{"applepay"}.
+	Test []string `json:"test"`
+	// Prod lists methods turned off in live mode.
+	Prod []string `json:"prod"`
+}
+
+// MarshalJSON omits a nil environment list and sends a non-nil empty one as
+// [], so an update can change one environment without touching the other.
+func (d CheckoutDisabledPaymentMethods) MarshalJSON() ([]byte, error) {
+	out := make(map[string][]string, 2)
+	if d.Test != nil {
+		out["test"] = d.Test
+	}
+	if d.Prod != nil {
+		out["prod"] = d.Prod
+	}
+	return json.Marshal(out)
 }
 
 // Store is the store entity returned by Stores.Create / Update / Delete.
