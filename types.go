@@ -217,6 +217,10 @@ type CheckoutSettings struct {
 	// here. It cannot turn on a method the platform has not enabled for the
 	// store. On update, each environment's list is replaced as a whole, and an
 	// environment left nil is unchanged. Unknown method names are rejected (400).
+	//
+	// UpdateStoreParams.CheckoutSettings sends the whole CheckoutSettings,
+	// themes included: start from the store's current CheckoutSettings and
+	// change only this field, or the themes are overwritten with zero values.
 	DisabledPaymentMethods *CheckoutDisabledPaymentMethods `json:"disabledPaymentMethods,omitempty"`
 }
 
