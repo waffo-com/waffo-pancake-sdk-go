@@ -6,6 +6,10 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **`WebhookCheckoutSessionData.Recovery`** (`*WebhookCheckoutSessionRecovery`, `json:"recovery,omitempty"`) — abandoned-checkout recovery details on `checkout.completed` / `checkout.expired`. nil outside a recovery, so existing payloads decode and re-encode unchanged. Fields, each set only when it applies: `IsRecoveredOrder` and `RecoveredType` (`"clicked"` / `"self"`, `checkout.completed` only), `IsRecoverySession`, `OriginalSessionID` (`cs_` + UUID) and `OriginalOrderID` (`ORD_xxx`), `IsTransferredToRecovery` and `RecoverySessionID` (`checkout.expired` only). No abandonment type, recovery link or customer email is sent. Matches `@waffo/pancake-ts` `WebhookCheckoutSessionRecovery`.
+
 ## [0.21.0] — 2026-12-03
 
 `WebhookEventType` now lists every event type a webhook can subscribe to: chargeback, store domain and customer complaint (dispute) events join the existing ones, each with a typed data shape for `VerifyWebhookTyped`. Signature verification is unchanged. Matches `@waffo/pancake-ts@0.30.0`.
