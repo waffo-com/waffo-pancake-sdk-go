@@ -350,6 +350,52 @@ func TestVerifyWebhookTyped_CheckoutCompleted(t *testing.T) {
 	}
 }
 
+func TestWebhookCheckoutSessionData_Recovery(t *testing.T) {
+	raw := `{"sessionId":"cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d","status":"completed","orderId":"ORD_5xK9mRtYvWnPqLsJ3hBfDe",` +
+		`"recovery":{"isRecoveredOrder":true,"recoveredType":"clicked","isRecoverySession":true,` +
+		`"originalSessionId":"cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d","originalOrderId":"ORD_2pQwErTyUiOpAsDfGhJkL0"}}`
+	var d WebhookCheckoutSessionData
+	if err := json.Unmarshal([]byte(raw), &d); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	r := d.Recovery
+	if r == nil || !r.IsRecoveredOrder || !r.IsRecoverySession || r.IsTransferredToRecovery {
+		t.Fatalf("recovery flags = %+v", r)
+	}
+	if r.RecoveredType == nil || *r.RecoveredType != "clicked" {
+		t.Errorf("RecoveredType = %v, want clicked", r.RecoveredType)
+	}
+	if r.OriginalSessionID == nil || *r.OriginalSessionID != "cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d" {
+		t.Errorf("OriginalSessionID = %v", r.OriginalSessionID)
+	}
+	if r.OriginalOrderID == nil || *r.OriginalOrderID != "ORD_2pQwErTyUiOpAsDfGhJkL0" || r.RecoverySessionID != nil {
+		t.Errorf("order / recovery session = %v / %v", r.OriginalOrderID, r.RecoverySessionID)
+	}
+
+	out, err := json.Marshal(d)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	if got := string(out); got != raw {
+		t.Errorf("round-trip = %s, want %s", got, raw)
+	}
+}
+
+func TestWebhookCheckoutSessionData_TransferredToRecovery(t *testing.T) {
+	raw := `{"sessionId":"cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d","status":"expired","orderId":null,` +
+		`"recovery":{"isTransferredToRecovery":true,"recoverySessionId":"cs_9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d"}}`
+	var d WebhookCheckoutSessionData
+	if err := json.Unmarshal([]byte(raw), &d); err != nil {
+		t.Fatalf("unmarshal: %v", err)
+	}
+	if d.Recovery == nil || !d.Recovery.IsTransferredToRecovery || d.Recovery.RecoverySessionID == nil {
+		t.Fatalf("recovery = %+v", d.Recovery)
+	}
+	if d.Recovery.IsRecoveredOrder || d.Recovery.RecoveredType != nil || d.Recovery.OriginalSessionID != nil {
+		t.Errorf("absent fields should stay zero: %+v", d.Recovery)
+	}
+}
+
 func TestWebhookCheckoutSessionData_ExpiredWithoutOrder(t *testing.T) {
 	raw := `{"sessionId":"cs_3f2b9c1e-7a4d-4e8b-9c21-5d6f0a1b2c3d","status":"expired","orderId":null}`
 	var d WebhookCheckoutSessionData
