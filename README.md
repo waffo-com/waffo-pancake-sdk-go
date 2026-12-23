@@ -234,7 +234,7 @@ res, err := client.Checkout.Authenticated.CreatePlanChange(ctx, pancake.Authenti
 
 ```go
 _, err = client.SubscriptionProductGroups.Update(ctx, pancake.UpdateSubscriptionProductGroupParams{
-    ID:    "spg_xxx",
+    ID:    "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
     Rules: &pancake.GroupRulesInput{SelfServicePlanChange: pancake.Ptr(true)},
 })
 // Rules merges switch by switch: SharedTrial keeps its stored value.

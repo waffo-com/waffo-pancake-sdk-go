@@ -517,13 +517,13 @@ Update a group. `ProductIDs` is a **full replacement** (not a merge); `Rules` is
 
 ```go
 res, err := client.SubscriptionProductGroups.Update(ctx, pancake.UpdateSubscriptionProductGroupParams{
-    ID:         "spg_xxx",
+    ID:         "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
     ProductIDs: []string{"PROD_aaa", "PROD_bbb", "PROD_ccc"},
 })
 
 // Open self-service plan change without touching SharedTrial
 opened, err := client.SubscriptionProductGroups.Update(ctx, pancake.UpdateSubscriptionProductGroupParams{
-    ID:    "spg_xxx",
+    ID:    "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a",
     Rules: &pancake.GroupRulesInput{SelfServicePlanChange: pancake.Ptr(true)},
 })
 // opened.Group.Rules => { SharedTrial: <stored value>, SelfServicePlanChange: true }
@@ -536,7 +536,7 @@ opened, err := client.SubscriptionProductGroups.Update(ctx, pancake.UpdateSubscr
 Hard-delete a group.
 
 ```go
-res, err := client.SubscriptionProductGroups.Delete(ctx, pancake.DeleteSubscriptionProductGroupParams{ID: "spg_xxx"})
+res, err := client.SubscriptionProductGroups.Delete(ctx, pancake.DeleteSubscriptionProductGroupParams{ID: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a"})
 ```
 
 **Returns `*SubscriptionProductGroupResult`**: `{ Group, Warnings }`
@@ -546,7 +546,7 @@ res, err := client.SubscriptionProductGroups.Delete(ctx, pancake.DeleteSubscript
 Publish a test-environment group to production (upsert).
 
 ```go
-res, err := client.SubscriptionProductGroups.Publish(ctx, pancake.PublishSubscriptionProductGroupParams{ID: "spg_xxx"})
+res, err := client.SubscriptionProductGroups.Publish(ctx, pancake.PublishSubscriptionProductGroupParams{ID: "d4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a"})
 ```
 
 **Returns `*SubscriptionProductGroupResult`**: `{ Group, Warnings }`
