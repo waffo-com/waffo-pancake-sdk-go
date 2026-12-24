@@ -716,6 +716,7 @@ type CreateSubscriptionProductGroupParams struct {
 // SubscriptionProductGroups.Update. ProductIDs is a full replacement, not a
 // merge; Rules is the opposite — it is merged switch by switch.
 type UpdateSubscriptionProductGroupParams struct {
+	// ID is the group ID: a raw UUID, not a Short ID.
 	ID          string           `json:"id"`
 	Name        *string          `json:"name,omitempty"`
 	Description *string          `json:"description,omitempty"`
@@ -726,11 +727,13 @@ type UpdateSubscriptionProductGroupParams struct {
 // DeleteSubscriptionProductGroupParams is the input to
 // SubscriptionProductGroups.Delete (hard delete).
 type DeleteSubscriptionProductGroupParams struct {
+	// ID is the group ID: a raw UUID, not a Short ID.
 	ID string `json:"id"`
 }
 
 // PublishSubscriptionProductGroupParams promotes a test group to production.
 type PublishSubscriptionProductGroupParams struct {
+	// ID is the group ID: a raw UUID, not a Short ID.
 	ID string `json:"id"`
 }
 
