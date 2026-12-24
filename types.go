@@ -1485,6 +1485,42 @@ type WebhookCheckoutSessionData struct {
 	// OrderID is the order Short ID (ORD_xxx); nil when the session expired before an
 	// order was created.
 	OrderID *string `json:"orderId"`
+	// Recovery carries the abandoned-checkout recovery details; nil when the session has
+	// nothing to do with a recovery (the key is absent from the payload).
+	Recovery *WebhookCheckoutSessionRecovery `json:"recovery,omitempty"`
+}
+
+// WebhookCheckoutSessionRecovery is the abandoned-checkout recovery part of a
+// checkout session event (data.recovery). Each field is present only when it
+// applies: the flags are true or absent (false after unmarshalling), the strings
+// are set or nil. It carries no abandonment type, recovery link or customer email.
+//
+//   - Recovered order (checkout.completed only): IsRecoveredOrder + RecoveredType
+//   - Recovery session (both events): IsRecoverySession + OriginalSessionID, plus
+//     OriginalOrderID when the original session created an order
+//   - Session ended because the customer opened a recovery link (checkout.expired
+//     only): IsTransferredToRecovery, plus RecoverySessionID
+type WebhookCheckoutSessionRecovery struct {
+	// IsRecoveredOrder is true when this order completed a recovery (paid on the
+	// original session or on a recovery session); checkout.completed only.
+	IsRecoveredOrder bool `json:"isRecoveredOrder,omitempty"`
+	// RecoveredType is "clicked" (paid after opening a recovery link) or "self" (paid
+	// after receiving the emails without opening a link); set with IsRecoveredOrder.
+	RecoveredType *string `json:"recoveredType,omitempty"`
+	// IsRecoverySession is true when the session was opened from a recovery link.
+	IsRecoverySession bool `json:"isRecoverySession,omitempty"`
+	// OriginalSessionID is the original checkout session ("cs_" followed by a UUID);
+	// set with IsRecoverySession.
+	OriginalSessionID *string `json:"originalSessionId,omitempty"`
+	// OriginalOrderID is the order created in the original session (ORD_xxx); nil when
+	// the original session never created one.
+	OriginalOrderID *string `json:"originalOrderId,omitempty"`
+	// IsTransferredToRecovery is true when the session ended because the customer
+	// opened a recovery link; checkout.expired only.
+	IsTransferredToRecovery bool `json:"isTransferredToRecovery,omitempty"`
+	// RecoverySessionID is the recovery session that took over ("cs_" followed by a
+	// UUID); set with IsTransferredToRecovery once known.
+	RecoverySessionID *string `json:"recoverySessionId,omitempty"`
 }
 
 // WebhookEvent is the verified envelope returned by VerifyWebhook. Data is

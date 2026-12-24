@@ -667,8 +667,21 @@ The envelope's `ID` and `EventID` are both the session ID.
 | `SessionID` | `string`  | Yes      | Checkout session ID (`cs_` followed by a UUID, not a Short ID) — the `SessionID` returned when the session was created |
 | `Status`    | `string`  | Yes      | `"completed"` or `"expired"`, matching the event type                                                                  |
 | `OrderID`   | `*string` | Yes      | Associated order ID (`ORD_xxx`); nil (`null`) when the session expired before an order was created                     |
+| `Recovery`  | `*WebhookCheckoutSessionRecovery` | No | Abandoned-checkout recovery details; nil (key absent) when the session has nothing to do with a recovery |
 
 The payload carries no product, amount, customer or metadata. On completion, the order's own `order.completed` (one-time) or `subscription.activated` (subscription) event carries the full order details; look the order up by `OrderID`.
+
+`Recovery` (`pancake.WebhookCheckoutSessionRecovery`) is set only when the session takes part in an abandoned-checkout recovery. Each field is present only when it applies — flags are `true` or absent (`false`), strings are set or nil — and it carries no abandonment type, recovery link or customer email:
+
+| Field                     | Type      | When set                                                                                                    |
+| ------------------------- | --------- | ----------------------------------------------------------------------------------------------------------- |
+| `IsRecoveredOrder`        | `bool`    | `checkout.completed` only: this order completed a recovery (paid on the original or on a recovery session)  |
+| `RecoveredType`           | `*string` | With `IsRecoveredOrder`: `"clicked"` (paid after opening a recovery link) or `"self"` (paid after the emails) |
+| `IsRecoverySession`       | `bool`    | The session was opened from a recovery link                                                                 |
+| `OriginalSessionID`       | `*string` | With `IsRecoverySession`: the original session (`cs_` + UUID)                                               |
+| `OriginalOrderID`         | `*string` | With `IsRecoverySession`, when the original session created an order (`ORD_xxx`)                            |
+| `IsTransferredToRecovery` | `bool`    | `checkout.expired` only: the session ended because the customer opened a recovery link                      |
+| `RecoverySessionID`       | `*string` | With `IsTransferredToRecovery`: the recovery session that took over (`cs_` + UUID)                          |
 
 ```go
 event, err := pancake.VerifyWebhookTyped[pancake.WebhookCheckoutSessionData](string(body), sig, nil)

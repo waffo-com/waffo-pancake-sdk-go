@@ -333,7 +333,7 @@ event, err := pancake.VerifyWebhookTyped[pancake.WebhookEventData](
 // event.Data.RefundTicketMerchantExternalID — see Business-Side Identifiers below.
 ```
 
-Order, subscription, refund and chargeback events use `WebhookEventData`. Store, checkout session and dispute events have their own data types — `WebhookStoreDomainChangedData`, `WebhookStoreDomainUnboundData`, `WebhookCheckoutSessionData` and `WebhookDisputeEventData`:
+Order, subscription, refund and chargeback events use `WebhookEventData`. Store, checkout session and dispute events have their own data types — `WebhookStoreDomainChangedData`, `WebhookStoreDomainUnboundData`, `WebhookCheckoutSessionData` (with an optional `Recovery` for abandoned-checkout recovery sessions) and `WebhookDisputeEventData`:
 
 ```go
 event, err := pancake.VerifyWebhookTyped[pancake.WebhookDisputeEventData](string(body), sig, nil)
