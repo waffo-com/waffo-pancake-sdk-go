@@ -34,5 +34,7 @@
 //
 //	event, err := pancake.VerifyWebhook(rawBody, signatureHeader, nil)
 //
-// Feature parity with @waffo/pancake-ts@0.29.x.
+// Client.Benefits supports Create, Update, Activate, Deactivate and SetProduct.
+// These methods and WebhookEventData.Benefits match the product benefits
+// API in the @waffo/pancake-ts 0.31.0 release candidate.
 package pancake

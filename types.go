@@ -1214,10 +1214,11 @@ type WebhookAmountBreakdown struct {
 // them into WebhookCheckoutSessionData. The store.* and dispute.* events have their
 // own shapes too; see WebhookEventType.
 type WebhookEventData struct {
-	OrderID                       string  `json:"orderId"`
-	OrderStatus                   *string `json:"orderStatus,omitempty"`
-	BuyerEmail                    string  `json:"buyerEmail"`
-	MerchantProvidedBuyerIdentity *string `json:"merchantProvidedBuyerIdentity,omitempty"`
+	Benefits                      []BenefitContent `json:"benefits,omitempty"`
+	OrderID                       string           `json:"orderId"`
+	OrderStatus                   *string          `json:"orderStatus,omitempty"`
+	BuyerEmail                    string           `json:"buyerEmail"`
+	MerchantProvidedBuyerIdentity *string          `json:"merchantProvidedBuyerIdentity,omitempty"`
 	// OrderMerchantExternalID is the order business identifier; present on order/payment + refund events (inherited from order).
 	OrderMerchantExternalID *string `json:"orderMerchantExternalId,omitempty"`
 	// RefundTicketMerchantExternalID is the refund-ticket business identifier; only on refund.* events.

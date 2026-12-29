@@ -6,7 +6,7 @@ Go SDK for the Waffo Pancake Merchant of Record (MoR) payment platform.
 - Automatic RSA-SHA256 request signing; opt-in idempotency keys per call
 - Full type definitions (20 enums, 40+ structs)
 - Webhook verification with embedded public keys (test/prod)
-- Feature parity with [`@waffo/pancake-ts@0.30.x`](https://www.npmjs.com/package/@waffo/pancake-ts)
+- The [product benefits](#product-benefits) API and webhook field match the `@waffo/pancake-ts` 0.31.0 release candidate.
 
 ## Installation
 
@@ -675,6 +675,7 @@ distinguished from server-returned errors.
 | `client.OnetimeProducts`             | `Create`, `Update`, `Publish`, `UpdateStatus`                                                                                            |
 | `client.SubscriptionProducts`        | `Create`, `Update`, `Publish`, `UpdateStatus`                                                                                            |
 | `client.SubscriptionProductGroups`   | `Create`, `Update`, `Delete`, `Publish`                                                                                                  |
+| `client.Benefits`                    | `Create`, `Update`, `Activate`, `Deactivate`, `SetProduct`                                                                                     |
 | `client.Coupons`                     | `Create`, `Update`, `Deactivate`                                                                                                         |
 | `client.PromotionCodes`              | `Create`, `Generate`, `Deactivate`                                                                                                       |
 | `client.Orders`                      | `CancelSubscription`                                                                                                                     |
@@ -683,6 +684,28 @@ distinguished from server-returned errors.
 | `client.Webhooks`                    | `Add`, `Update`, `Remove`, `Verify` (also `pancake.VerifyWebhook` / `pancake.VerifyWebhookTyped[T]`)                                     |
 | `client.ContentSafety`               | `ScanPrompt` (AIGC prompt content-safety scan)                                                                                           |
 | `client.Customer(token)` / `client.CustomerWithEnvironment(token, env)` | `CancelSubscription`, `CancelOnetimeOrder`, `ReactivateSubscription`, `CreateRefundTicket`, `ResubmitRefundTicket`, `CreatePlanChangeSession`, `GraphQL.Query`      |
+
+### Product benefits
+
+Use `client.Benefits` to manage post-payment links and instructions. To bind an existing benefit, pass a pointer to its ID. To remove the binding, pass `nil` in the same field.
+
+```go
+func bindGuide(ctx context.Context, client *pancake.Client, storeID, productID, benefitID string) error {
+    _, err := client.Benefits.SetProduct(ctx, pancake.SetProductBenefitParams{
+        StoreID: storeID, ProductID: productID, BenefitID: &benefitID,
+    })
+    return err
+}
+
+func unbindGuide(ctx context.Context, client *pancake.Client, storeID, productID string) error {
+    _, err := client.Benefits.SetProduct(ctx, pancake.SetProductBenefitParams{
+        StoreID: storeID, ProductID: productID, BenefitID: nil,
+    })
+    return err
+}
+```
+
+When content is delivered, `WebhookEventData.Benefits` contains the buyer-facing title, description and links for `order.completed` and `subscription.activated`. The slice is nil when the field is absent.
 
 ## Optional fields
 
