@@ -6,7 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-- Add product benefit management and the optional webhook benefits list.
+### Added
+
+- `Client.Benefits` supports `Create`, `Update`, `Activate`, `Deactivate` and `SetProduct`. Set `BenefitID` to `nil` to remove a binding.
+- `WebhookEventData.Benefits` carries delivered content for `order.completed` and `subscription.activated`. These benefit APIs match the `@waffo/pancake-ts` 0.31.0 release candidate.
+
+### Changed
+
+- Callers using unkeyed `WebhookEventData` literals must switch to keyed fields to accommodate the new optional field.
 
 ### Documentation
 
