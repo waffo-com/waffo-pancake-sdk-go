@@ -6,6 +6,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.22.0] — 2026-12-29
+
+Merchants can get the invoice of a payment, including a PDF download link, from their server, and payment webhooks carry the invoice number and page link. Matches `@waffo/pancake-ts@0.31.0`.
+
+### Added
+
+- **`Invoices.CreateDownloadLink(ctx, CreateInvoiceDownloadLinkParams{PaymentID})`** — gets the invoice of a successful payment (`POST /v1/actions/invoice/create-download-link`). Returns `*CreateInvoiceDownloadLinkResult`: `PaymentID`, `InvoiceNumber`, `DownloadURL` (PDF, no sign-in needed, valid for 1 hour), `ExpiresAt`, `InvoiceURL` (invoice page, does not expire), `BillingDetail` (`InvoiceBillingDetail`: `Name`, `BusinessName`, `TaxID`, `Country`, `City`, `State`, `Postcode`, each nil when not filled in), `RevisedAt` (nil when the billing details were never changed after payment) and `BuyerEmail`. Each call renders the PDF with the current billing details. Refusals return `*Error`: 403 (payment in the other environment), 404 (`Payment not found`), 409 (`No invoice available for this payment`), 503 (temporarily unavailable, retry). An idempotency key has no effect on this endpoint, so the method takes no `RequestOption`.
+- **`WebhookEventData.InvoiceNumber` / `InvoiceURL`** (`*string`) — invoice number and invoice page link on `order.completed` and `subscription.payment_succeeded`. Nil when the number was not available as the event was sent, and on events sent before the fields were introduced.
+
+### Changed
+
+- **Source compatibility:** adding `InvoiceNumber` and `InvoiceURL` changes the field count of `WebhookEventData`. Callers using unkeyed struct literals must switch to keyed fields before upgrading.
+
 ### Documentation
 
 - `SubscriptionProductGroups` Update, Delete and Publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` placeholder, a format the API rejects.

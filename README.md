@@ -6,7 +6,7 @@ Go SDK for the Waffo Pancake Merchant of Record (MoR) payment platform.
 - Automatic RSA-SHA256 request signing; opt-in idempotency keys per call
 - Full type definitions (20 enums, 40+ structs)
 - Webhook verification with embedded public keys (test/prod)
-- Feature parity with [`@waffo/pancake-ts@0.30.x`](https://www.npmjs.com/package/@waffo/pancake-ts)
+- Feature parity with [`@waffo/pancake-ts@0.31.x`](https://www.npmjs.com/package/@waffo/pancake-ts)
 
 ## Installation
 
@@ -607,6 +607,24 @@ if _, err := client.Coupons.Deactivate(ctx, pancake.DeactivateCouponParams{ID: c
 }
 ```
 
+## Invoices
+
+Every successful payment has one invoice, including each subscription charge; refunds and disputes do not remove it.
+
+```go
+invoice, err := client.Invoices.CreateDownloadLink(ctx, pancake.CreateInvoiceDownloadLinkParams{
+    PaymentID: "PAY_xxx",
+})
+if err != nil {
+    return err
+}
+fmt.Println(invoice.InvoiceNumber) // "INV-202612-7N2KQ"
+fmt.Println(invoice.DownloadURL)   // PDF, no sign-in needed, valid for 1 hour (until invoice.ExpiresAt)
+fmt.Println(invoice.InvoiceURL)    // invoice page, does not expire
+```
+
+Check that the payment belongs to the customer you are serving before you hand over the invoice. Request a new link each time instead of storing `DownloadURL`: every call renders the PDF with the current billing details.
+
 ## Content Safety
 
 Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `Action` is `pancake.ScanActionAllow`. The check is stateless (prompt text is never stored); it fails closed to `pancake.ScanActionReview` if the safety service is briefly unavailable.
@@ -645,7 +663,7 @@ What the platform does with it:
 
 A key passed to `Checkout.Authenticated.Create` / `.CreatePlanChange` applies to the `create-session` call only: one key cannot address two endpoints, and re-issuing a session token is harmless.
 
-GraphQL queries take no options: they are reads, and a cached replay would serve stale data.
+GraphQL queries and `Invoices.CreateDownloadLink` take no options: they are reads, and a cached replay would serve stale data.
 
 ## Error Handling
 
@@ -681,6 +699,7 @@ distinguished from server-returned errors.
 | `client.Checkout`                    | `CreateSession`, `CreatePlanChangeSession`, `ExpireSession`, `Anonymous.Create`, `Authenticated.Create`, `Authenticated.CreatePlanChange` |
 | `client.GraphQL`                     | `Query` (also `pancake.GraphQLQuery[T]`)                                                                                                 |
 | `client.Webhooks`                    | `Add`, `Update`, `Remove`, `Verify` (also `pancake.VerifyWebhook` / `pancake.VerifyWebhookTyped[T]`)                                     |
+| `client.Invoices`                    | `CreateDownloadLink` (invoice number, PDF link and billing details)                                                                      |
 | `client.ContentSafety`               | `ScanPrompt` (AIGC prompt content-safety scan)                                                                                           |
 | `client.Customer(token)` / `client.CustomerWithEnvironment(token, env)` | `CancelSubscription`, `CancelOnetimeOrder`, `ReactivateSubscription`, `CreateRefundTicket`, `ResubmitRefundTicket`, `CreatePlanChangeSession`, `GraphQL.Query`      |
 

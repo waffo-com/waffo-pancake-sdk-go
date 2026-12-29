@@ -568,6 +568,10 @@ On payment events `Amount` is the amount actually charged, equal to `ChargedAmou
 | `PaymentFailureReason` | `*string` | Payment failure reason (present when failed)                                          |
 | `PaymentDate`          | `*string` | Payment date (ISO 8601 date, e.g., `"2026-04-18"`)                                    |
 | `PaymentTimestamp`     | `*string` | When Waffo recorded the payment (ISO 8601 UTC, ms); `PaymentDate` is its date part    |
+| `InvoiceNumber`        | `*string` | Invoice number. Only on `order.completed` and `subscription.payment_succeeded`        |
+| `InvoiceURL`           | `*string` | Invoice page link, does not expire. Same events as `InvoiceNumber`                    |
+
+`InvoiceNumber` and `InvoiceURL` are nil when the number was not available as the event was sent, and also nil on events sent before the fields were introduced; use [`client.Invoices.CreateDownloadLink`](api-reference.md#invoices) in both cases. The PDF link is not part of the event because it expires after 1 hour — get it with the same call. Anyone who has `InvoiceURL` can view the invoice and edit its billing details, so share it only with the customer who made the payment.
 
 **Subscription fields** — present on the subscription domain events, **not** on `subscription.payment_succeeded`:
 

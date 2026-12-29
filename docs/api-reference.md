@@ -682,6 +682,57 @@ res, err := client.Orders.CancelSubscription(ctx, pancake.CancelSubscriptionPara
 
 ---
 
+## Invoices
+
+### `client.Invoices.CreateDownloadLink(ctx, params)`
+
+Get the invoice of a payment: its number, a temporary PDF download link, the invoice page link and the current billing details. Every successful payment has one invoice, including each subscription charge; refunds and disputes do not remove it.
+
+```go
+invoice, err := client.Invoices.CreateDownloadLink(ctx, pancake.CreateInvoiceDownloadLinkParams{
+    PaymentID: "PAY_xxx",
+})
+// invoice.DownloadURL: PDF link, valid until invoice.ExpiresAt
+```
+
+- Every call renders the PDF with the billing details as they are at that moment. The link needs no sign-in and expires after 1 hour — request a new one instead of storing it
+- The PDF uses the language the customer saw at checkout, English when it is unknown, unsupported or Arabic; it cannot be chosen.
+- Check that the payment belongs to the customer you are serving before you hand over the invoice.
+- An idempotency key has no effect here, so the method takes no `RequestOption`; retrying is safe
+
+**Parameters `CreateInvoiceDownloadLinkParams`**:
+
+| Field       | Type     | Required | Description                                 |
+| ----------- | -------- | -------- | ------------------------------------------- |
+| `PaymentID` | `string` | Yes      | Payment ID; the payment must have succeeded |
+
+**Returns `*CreateInvoiceDownloadLinkResult`**:
+
+| Field           | Type                           | Description                                                                                             |
+| --------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `PaymentID`     | `string`                       | Payment ID                                                                                              |
+| `InvoiceNumber` | `string`                       | Invoice number (e.g. `"INV-202612-7N2KQ"`); it does not change when the billing details do              |
+| `DownloadURL`   | `string`                       | Temporary PDF link; anyone who has it can download the file until it expires                            |
+| `ExpiresAt`     | `string`                       | When the PDF link expires (ISO 8601 UTC), 1 hour after the call                                         |
+| `InvoiceURL`    | `string`                       | Invoice page link, does not expire; anyone who has it can view the invoice and edit its billing details |
+| `BillingDetail` | `pancake.InvoiceBillingDetail` | Current billing details                                                                                 |
+| `RevisedAt`     | `*string`                      | When the billing details were last changed after payment (ISO 8601 UTC); nil when they never were       |
+| `BuyerEmail`    | `string`                       | Customer email address                                                                                  |
+| `Warnings`      | `[]pancake.Notice`             | Migration notices                                                                                       |
+
+**`InvoiceBillingDetail` fields** — each is `*string`, nil when not filled in: `Name`, `BusinessName`, `TaxID`, `Country` (ISO 3166-1 alpha-2), `City`, `State`, `Postcode`. The API cannot change them.
+
+**Errors**:
+
+| Status | `Errors[0].Message`                                | Meaning                                                  |
+| ------ | -------------------------------------------------- | -------------------------------------------------------- |
+| 403    | `Payment belongs to a different environment`       | Test key with a live payment, or the reverse             |
+| 404    | `Payment not found`                                | No such payment in the merchant's stores                 |
+| 409    | `No invoice available for this payment`            | The payment has not succeeded                            |
+| 503    | `Invoice is temporarily unavailable, please retry` | The number or the PDF is not ready; retry after a moment |
+
+---
+
 ## Customer Self-Service
 
 Issue a session token and create a customer session to let customers manage their own orders.
@@ -1335,6 +1386,10 @@ All exported types:
 | `CancelSubscriptionParams`              | Cancel subscription request                                |
 | `CancelSubscriptionResult`              | Cancel subscription response                               |
 | `BillingDetail`                         | Customer billing details (country, tax ID, etc.)              |
+| **Invoice**                             |                                                            |
+| `CreateInvoiceDownloadLinkParams`       | Get invoice request                                        |
+| `CreateInvoiceDownloadLinkResult`       | Invoice number, PDF link, page link and billing details    |
+| `InvoiceBillingDetail`                  | Billing details shown on an invoice                        |
 | **Customer Self-Service**                  |                                                            |
 | `CancelOnetimeOrderParams`              | Cancel one-time order request                              |
 | `CancelOnetimeOrderResult`              | Cancel one-time order response                             |

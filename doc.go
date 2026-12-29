@@ -34,5 +34,5 @@
 //
 //	event, err := pancake.VerifyWebhook(rawBody, signatureHeader, nil)
 //
-// Feature parity with @waffo/pancake-ts@0.29.x.
+// Feature parity with @waffo/pancake-ts@0.31.x.
 package pancake
