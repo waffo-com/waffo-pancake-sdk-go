@@ -22,6 +22,8 @@ type Client struct {
 	SubscriptionProducts *SubscriptionProductsResource
 	// SubscriptionProductGroups manages subscription groups.
 	SubscriptionProductGroups *SubscriptionProductGroupsResource
+	// Benefits manages post-payment content.
+	Benefits *BenefitsResource
 	// Coupons manages coupons.
 	Coupons *CouponsResource
 	// PromotionCodes manages promotion codes.
@@ -77,6 +79,7 @@ func New(c Config) (*Client, error) {
 	cl.OnetimeProducts = &OnetimeProductsResource{http: h}
 	cl.SubscriptionProducts = &SubscriptionProductsResource{http: h}
 	cl.SubscriptionProductGroups = &SubscriptionProductGroupsResource{http: h}
+	cl.Benefits = &BenefitsResource{http: h}
 	cl.Coupons = &CouponsResource{http: h}
 	cl.PromotionCodes = &PromotionCodesResource{http: h}
 	cl.Orders = &OrdersResource{http: h}

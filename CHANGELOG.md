@@ -6,6 +6,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+- Add product benefit management and the optional webhook benefits list.
+
 ### Documentation
 
 - `SubscriptionProductGroups` Update, Delete and Publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` placeholder, a format the API rejects.
