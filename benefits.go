@@ -59,12 +59,18 @@ func (r *BenefitsResource) Update(ctx context.Context, p UpdateBenefitParams, op
 	if err := validateShortID("storeId", p.StoreID, "STO"); err != nil {
 		return nil, err
 	}
+	if err := validateShortID("benefitId", p.BenefitID, "BNF"); err != nil {
+		return nil, err
+	}
 	out, _, err := postAction[BenefitResult](ctx, r.http, "/v1/actions/benefit/update-benefit", p, opts)
 	return out, err
 }
 
 func (r *BenefitsResource) Activate(ctx context.Context, p BenefitReference, opts ...RequestOption) (*BenefitResult, error) {
 	if err := validateShortID("storeId", p.StoreID, "STO"); err != nil {
+		return nil, err
+	}
+	if err := validateShortID("benefitId", p.BenefitID, "BNF"); err != nil {
 		return nil, err
 	}
 	out, _, err := postAction[BenefitResult](ctx, r.http, "/v1/actions/benefit/activate-benefit", p, opts)
@@ -75,6 +81,9 @@ func (r *BenefitsResource) Deactivate(ctx context.Context, p BenefitReference, o
 	if err := validateShortID("storeId", p.StoreID, "STO"); err != nil {
 		return nil, err
 	}
+	if err := validateShortID("benefitId", p.BenefitID, "BNF"); err != nil {
+		return nil, err
+	}
 	out, _, err := postAction[BenefitResult](ctx, r.http, "/v1/actions/benefit/deactivate-benefit", p, opts)
 	return out, err
 }
@@ -82,6 +91,14 @@ func (r *BenefitsResource) Deactivate(ctx context.Context, p BenefitReference, o
 func (r *BenefitsResource) SetProduct(ctx context.Context, p SetProductBenefitParams, opts ...RequestOption) (*ProductBenefitResult, error) {
 	if err := validateShortID("storeId", p.StoreID, "STO"); err != nil {
 		return nil, err
+	}
+	if err := validateShortID("productId", p.ProductID, "PROD"); err != nil {
+		return nil, err
+	}
+	if p.BenefitID != nil {
+		if err := validateShortID("benefitId", *p.BenefitID, "BNF"); err != nil {
+			return nil, err
+		}
 	}
 	out, _, err := postAction[ProductBenefitResult](ctx, r.http, "/v1/actions/benefit/set-product-benefits", p, opts)
 	return out, err
