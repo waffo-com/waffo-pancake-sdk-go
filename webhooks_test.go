@@ -259,6 +259,49 @@ func TestVerifyWebhookTyped_PaymentTimestamp(t *testing.T) {
 	}
 }
 
+func TestVerifyWebhookTyped_InvoiceFields(t *testing.T) {
+	priv, pubPEM := generateRSAKeyPair(t)
+	const number, link = "INV-202612-7N2KQ", "https://portal.test/invoice/PAY_x?token=tok"
+	for _, tc := range []struct {
+		name, eventType string
+		fields          map[string]any
+		present         bool
+	}{
+		{"order.completed", "order.completed", map[string]any{"invoiceNumber": number, "invoiceUrl": link}, true},
+		{"subscription.payment_succeeded", "subscription.payment_succeeded", map[string]any{"invoiceNumber": number, "invoiceUrl": link}, true},
+		{"null", "order.completed", map[string]any{"invoiceNumber": nil, "invoiceUrl": nil}, false},
+		{"absent", "order.completed", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			data := map[string]any{"orderId": "ORD_x", "paymentId": "PAY_x"}
+			for k, v := range tc.fields {
+				data[k] = v
+			}
+			payload, sig := makeSignedPayload(t, priv, map[string]any{
+				"id": "PAY_x", "eventType": tc.eventType, "data": data,
+			}, time.Now().UnixMilli())
+
+			evt, err := VerifyWebhookTyped[WebhookEventData](payload, sig, &VerifyWebhookOptions{PublicKey: pubPEM})
+			if err != nil {
+				t.Fatalf("typed: %v", err)
+			}
+			gotNumber, gotURL := evt.Data.InvoiceNumber, evt.Data.InvoiceURL
+			if !tc.present {
+				if gotNumber != nil || gotURL != nil {
+					t.Errorf("got %v / %v, want nil", gotNumber, gotURL)
+				}
+				return
+			}
+			if gotNumber == nil || *gotNumber != number {
+				t.Errorf("InvoiceNumber = %v, want %s", gotNumber, number)
+			}
+			if gotURL == nil || *gotURL != link {
+				t.Errorf("InvoiceURL = %v, want %s", gotURL, link)
+			}
+		})
+	}
+}
+
 func TestWebhookAmountBreakdown_DiscountFields(t *testing.T) {
 	priv, pubPEM := generateRSAKeyPair(t)
 	payload, sig := makeSignedPayload(t, priv, map[string]any{

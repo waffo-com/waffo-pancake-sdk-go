@@ -311,6 +311,7 @@ resp, err := client.GraphQL.Query(ctx, pancake.GraphQLParams{
             subscriptionOrder { id }
             snapshotAmountDetails { currency subtotal taxAmount total taxCategory phase }
             cardInfo { brand last4 }
+            invoiceNumber invoiceUrl
             status createdAt
         }
     }`,
@@ -385,6 +386,8 @@ byRefundTicketRef, err := pancake.GraphQLQuery[ByRefundTicketRef](ctx, client, p
 ```
 
 > The `Refund` type exposes **both** keys as flat fields (`orderMerchantExternalId` from the originating order, `refundTicketMerchantExternalId` from the originating refund ticket). `Order` / `Payment` / `RefundTicket` carry only the key relevant to their entity. The field name on the wire matches the webhook payload (`data.orderMerchantExternalId` / `data.refundTicketMerchantExternalId`).
+
+> `invoiceNumber` and `invoiceUrl` (invoice page link) are `null` for a payment without an invoice, that is one that has not succeeded. For the PDF, call `client.Invoices.CreateDownloadLink`.
 
 ### 6. Merchant Info and Store Associations
 

@@ -744,6 +744,57 @@ type SubscriptionProductGroupResult struct {
 }
 
 // -----------------------------------------------------------------------------
+// Invoice
+// -----------------------------------------------------------------------------
+
+// CreateInvoiceDownloadLinkParams is the input to Invoices.CreateDownloadLink.
+type CreateInvoiceDownloadLinkParams struct {
+	// PaymentID is the payment Short ID (PAY_xxx); the payment must have succeeded.
+	PaymentID string `json:"paymentId"`
+}
+
+// InvoiceBillingDetail is the billing details currently shown on an invoice. A
+// field is nil when it is not filled in.
+type InvoiceBillingDetail struct {
+	// Name is the customer name.
+	Name *string `json:"name"`
+	// BusinessName is the company name.
+	BusinessName *string `json:"businessName"`
+	// TaxID is the tax ID / VAT number.
+	TaxID *string `json:"taxId"`
+	// Country is the ISO 3166-1 alpha-2 country code.
+	Country *string `json:"country"`
+	City    *string `json:"city"`
+	// State is the state or province.
+	State    *string `json:"state"`
+	Postcode *string `json:"postcode"`
+}
+
+// CreateInvoiceDownloadLinkResult is the response of Invoices.CreateDownloadLink.
+type CreateInvoiceDownloadLinkResult struct {
+	PaymentID string `json:"paymentId"`
+	// InvoiceNumber is the invoice number, for example "INV-202612-7N2KQ"; it does
+	// not change when the billing details do.
+	InvoiceNumber string `json:"invoiceNumber"`
+	// DownloadURL is a temporary PDF link. Anyone who has it can download the file
+	// until ExpiresAt.
+	DownloadURL string `json:"downloadUrl"`
+	// ExpiresAt is when DownloadURL expires (ISO 8601 UTC), 1 hour after the call.
+	ExpiresAt string `json:"expiresAt"`
+	// InvoiceURL is the invoice page link; it does not expire. Anyone who has it can
+	// view the invoice and edit its billing details.
+	InvoiceURL string `json:"invoiceUrl"`
+	// BillingDetail is the current billing details, as rendered in the PDF.
+	BillingDetail InvoiceBillingDetail `json:"billingDetail"`
+	// RevisedAt is when the billing details were last changed after payment (ISO
+	// 8601 UTC); nil when they never were.
+	RevisedAt *string `json:"revisedAt"`
+	// BuyerEmail is the customer email address.
+	BuyerEmail string   `json:"buyerEmail"`
+	Warnings   []Notice `json:"warnings,omitempty"`
+}
+
+// -----------------------------------------------------------------------------
 // Order
 // -----------------------------------------------------------------------------
 
@@ -1307,6 +1358,15 @@ type WebhookEventData struct {
 	// PaymentTimestamp is when Waffo recorded the payment (ISO 8601 UTC with milliseconds,
 	// e.g. "2026-04-18T08:29:58.412Z"); present whenever PaymentDate is, which is its UTC date part.
 	PaymentTimestamp *string `json:"paymentTimestamp,omitempty"`
+	// InvoiceNumber is the invoice number of the payment, for example
+	// "INV-202612-7N2KQ". Present only on order.completed and
+	// subscription.payment_succeeded; nil when the number was not available as the
+	// event was sent. Get it with Invoices.CreateDownloadLink in that case.
+	InvoiceNumber *string `json:"invoiceNumber,omitempty"`
+	// InvoiceURL is the invoice page link of the payment; it does not expire. Anyone
+	// who has it can view the invoice and edit its billing details. Present under the
+	// same conditions as InvoiceNumber. For the PDF, use Invoices.CreateDownloadLink.
+	InvoiceURL *string `json:"invoiceUrl,omitempty"`
 
 	// PeriodNumber is the billing period this event refers to, as reported by the payment channel.
 	PeriodNumber *int `json:"periodNumber,omitempty"`

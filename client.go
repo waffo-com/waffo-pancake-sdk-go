@@ -28,6 +28,8 @@ type Client struct {
 	PromotionCodes *PromotionCodesResource
 	// Orders manages orders.
 	Orders *OrdersResource
+	// Invoices gets the invoices of payments.
+	Invoices *InvoicesResource
 	// Checkout creates checkout sessions.
 	Checkout *CheckoutResource
 	// GraphQL runs GraphQL queries at merchant scope.
@@ -80,6 +82,7 @@ func New(c Config) (*Client, error) {
 	cl.Coupons = &CouponsResource{http: h}
 	cl.PromotionCodes = &PromotionCodesResource{http: h}
 	cl.Orders = &OrdersResource{http: h}
+	cl.Invoices = &InvoicesResource{http: h}
 	cl.Checkout = newCheckoutResource(h)
 	cl.GraphQL = &GraphQLResource{http: h}
 	cl.Webhooks = &WebhooksResource{http: h, publicKeys: c.WebhookPublicKey}
