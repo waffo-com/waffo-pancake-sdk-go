@@ -6,9 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.21.1] — 2027-01-01
+
+Documentation only; no API or type changes. Matches `@waffo/pancake-ts@0.30.1`.
+
 ### Documentation
 
 - `SubscriptionProductGroups` Update, Delete and Publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` placeholder, a format the API rejects.
+- Update the `ScanPrompt` description.
 
 ## [0.21.0] — 2026-12-03
 
@@ -269,8 +274,8 @@ with `@waffo/pancake-ts@0.14.0`.
 
 - `client.ContentSafety.ScanPrompt(ctx, params)` — scan a user prompt before
   AIGC generation; returns a redacted verdict (`Action` = allow / review /
-  block, continue only when allow). Stateless (prompt text never stored); fails
-  closed to `review` if the safety service is briefly unavailable. POSTs to
+  block, continue only when allow). Fails closed to `review` if the safety
+  service is briefly unavailable. POSTs to
   `/v1/actions/verification/scan-prompt`.
 - Types: `ScanPromptParams`, `ScanResult`; enums `ScanAction`,
   `ScanReasonCode`, `ScanPolicyCategory`, `ScanSemanticMode`,
