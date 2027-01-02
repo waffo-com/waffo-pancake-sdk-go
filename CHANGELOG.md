@@ -9,7 +9,7 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Documentation
 
 - `SubscriptionProductGroups` Update, Delete and Publish examples now pass the group ID as a raw UUID. They previously showed a `spg_xxx` placeholder, a format the API rejects.
-- `ScanSemanticMode` and `ScanPromptParams.Semantic` are documented as kept for compatibility: `off`, `shadow` and `enforce` behave the same.
+- Clarified the comments on how each semantic mode affects the verdict.
 
 ## [0.21.0] — 2026-12-03
 
