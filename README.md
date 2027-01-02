@@ -609,7 +609,7 @@ if _, err := client.Coupons.Deactivate(ctx, pancake.DeactivateCouponParams{ID: c
 
 ## Content Safety
 
-Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `Action` is `pancake.ScanActionAllow`. The check is stateless (prompt text is never stored); it fails closed to `pancake.ScanActionReview` if the safety service is briefly unavailable.
+Scan a user's prompt for content-safety compliance before AIGC generation — continue only when `Action` is `pancake.ScanActionAllow`. The check fails closed to `pancake.ScanActionReview` if the safety service is briefly unavailable.
 
 ```go
 verdict, _ := client.ContentSafety.ScanPrompt(ctx, pancake.ScanPromptParams{

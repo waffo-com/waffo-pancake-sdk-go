@@ -12,9 +12,8 @@ type ContentSafetyResource struct {
 // AIGC generation. Call this before invoking your image/video model and
 // continue only when the returned Action is [ScanActionAllow].
 //
-// The check is stateless — prompt text is never stored. If the safety service
-// is briefly unavailable, the verdict fails closed to [ScanActionReview] so an
-// unmoderated prompt is never let through.
+// If the safety service is briefly unavailable, the verdict fails closed to
+// [ScanActionReview] so an unmoderated prompt is never let through.
 //
 // Example:
 //
