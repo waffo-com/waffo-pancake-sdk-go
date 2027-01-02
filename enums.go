@@ -287,8 +287,11 @@ const (
 	ScanPolicyCategoryAdultNsfw                   ScanPolicyCategory = "adult_nsfw"
 )
 
-// ScanSemanticMode controls how the external semantic channel participates in
-// a scan.
+// ScanSemanticMode sets whether semantic scoring affects the verdict. enforce
+// is the default. off and shadow behave the same: the prompt is scored, but the
+// score does not affect the verdict. Sexual content involving minors is the
+// exception: semantic scoring for it always affects the verdict and cannot be
+// turned off.
 type ScanSemanticMode string
 
 const (

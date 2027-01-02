@@ -1562,8 +1562,13 @@ type VerifyWebhookOptions struct {
 
 // ScanPromptParams is the input to ContentSafety.ScanPrompt.
 type ScanPromptParams struct {
-	Prompt   string           `json:"prompt"`
-	Locale   string           `json:"locale,omitempty"`
+	Prompt string `json:"prompt"`
+	Locale string `json:"locale,omitempty"`
+	// Semantic sets whether semantic scoring affects the verdict. enforce is the
+	// default. off and shadow behave the same: the prompt is scored, but the score
+	// does not affect the verdict. Sexual content involving minors is the
+	// exception: semantic scoring for it always affects the verdict and cannot be
+	// turned off.
 	Semantic ScanSemanticMode `json:"semantic,omitempty"`
 }
 
