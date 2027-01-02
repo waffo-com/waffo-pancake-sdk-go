@@ -1562,8 +1562,10 @@ type VerifyWebhookOptions struct {
 
 // ScanPromptParams is the input to ContentSafety.ScanPrompt.
 type ScanPromptParams struct {
-	Prompt   string           `json:"prompt"`
-	Locale   string           `json:"locale,omitempty"`
+	Prompt string `json:"prompt"`
+	Locale string `json:"locale,omitempty"`
+	// Semantic is kept for compatibility. off, shadow and enforce behave the same:
+	// semantic scoring counts toward the verdict and cannot be turned off.
 	Semantic ScanSemanticMode `json:"semantic,omitempty"`
 }
 
